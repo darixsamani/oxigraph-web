@@ -3,13 +3,8 @@ use salvo::http::Method;
 use salvo::prelude::*;
 use salvo_oapi::OpenApi;
 use salvo::cors::Cors;
-use crate::db::oxigraph::Db;
-use crate::router::api_router;
-pub mod db;
-pub mod api;
-pub mod router;
-pub mod schemas;
-pub mod services;
+use oxigraph_web::db::oxigraph::Db;
+use oxigraph_web::api_router;
 
 #[tokio::main]
 async fn main() {
