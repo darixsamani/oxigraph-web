@@ -20,6 +20,8 @@ RUN cargo build --release
 FROM debian:trixie-slim AS runtime
 WORKDIR /app
 
+ENV DATA_DIR=/app/data
+
 RUN apt-get update && apt-get install -y \
     ca-certificates \
     libssl3t64 \
@@ -34,6 +36,7 @@ USER appuser
 
 COPY --from=builder /app/target/release/oxigraph_web /usr/local/bin/oxigraph_web
 COPY --chown=appuser:appuser static ./static
+
 
 VOLUME ["/app/data"]
 EXPOSE 8080
