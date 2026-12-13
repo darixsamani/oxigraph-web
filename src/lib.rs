@@ -10,7 +10,6 @@ use crate::api::import::import_pdf;
 
 pub mod db;
 pub mod api;
-pub mod router;
 pub mod schemas;
 pub mod services;
 
