@@ -1,0 +1,13 @@
+services:
+  oxigraph_web:
+    build: .
+    image: oxigraph_web:latest
+    container_name: oxigraph_web
+    ports:
+      - "8080:8080"
+    volumes:
+      - oxigraph_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  oxigraph_data:
