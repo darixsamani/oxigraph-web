@@ -67,6 +67,89 @@ http://localhost:8080
 | `/rdf/export`    | GET           | Export RDF data in selected format           |
 | `/docs`          | GET           | OpenAPI / Swagger UI                         |
 
+---
+
+## 🐳 Running with Docker
+
+### 🔨 Build the image
+
+```bash
+docker build -t oxigraph_web .
+```
+
+> **Note:** The first build compiles RocksDB (a large C++ library) and can take 10-30 minutes. Later builds are much faster thanks to Docker layer caching.
+
+### ▶️ Run the container
+
+```bash
+docker run -d \
+  --name oxigraph_web \
+  -p 8080:8080 \
+  -v oxigraph_data:/app/data \
+  oxigraph_web:latest
+```
+
+The server is then available at:
+
+```
+http://localhost:8080
+```
+
+> **Tip:** The named volume `oxigraph_data` keeps your RDF store on disk, so data survives container restarts and image rebuilds. Without `-v`, the database is lost when the container is removed.
+
+### 🩺 Check that it works
+
+```bash
+curl http://localhost:8080/health
+```
+
+### 🧰 Useful commands
+
+| Task | Command |
+| ---- | ------- |
+| View logs | `docker logs -f oxigraph_web` |
+| Stop the container | `docker stop oxigraph_web` |
+| Start it again | `docker start oxigraph_web` |
+| Remove the container | `docker rm -f oxigraph_web` |
+| Remove the data volume (⚠️ deletes the database) | `docker volume rm oxigraph_data` |
+| Open a shell | `docker exec -it oxigraph_web bash` |
+
+### 📂 Container layout
+
+| Path | Purpose |
+| ---- | ------- |
+| `/app/data` | Persistent Oxigraph (RocksDB) store, mount a volume here |
+| `/app/static` | Dashboard files served by the web server |
+| `/usr/local/bin/oxigraph_web` | Compiled server binary |
+
+### 🧱 Run with Docker Compose
+
+Create a `docker-compose.yml`:
+
+```yaml
+services:
+  oxigraph_web:
+    build: .
+    image: oxigraph_web:latest
+    container_name: oxigraph_web
+    ports:
+      - "8080:8080"
+    volumes:
+      - oxigraph_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  oxigraph_data:
+```
+
+Then start it:
+
+```bash
+docker compose up -d --build
+```
+
+> **Note:** If you use a bind mount (`-v ./data:/app/data`) instead of a named volume, make sure the host folder is writable by the container user (`sudo chown -R 1000:1000 ./data`), otherwise the store cannot be created.
+
 
 ## 📝 Example Requests
 
